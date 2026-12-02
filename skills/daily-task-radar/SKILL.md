@@ -12,7 +12,7 @@ compatibility: >-
 allowed-tools: search_emails list_emails get_email read_file list_mail_folders list_spaces get_space create_space add_card_to_space update_card_in_space
 metadata:
   author: Samuel Davila
-  version: 1.3.0
+  version: 1.4.0
   tags: productivity email tasks spaces daily
 ---
 
