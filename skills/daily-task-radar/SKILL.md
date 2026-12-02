@@ -1,17 +1,44 @@
 ---
 name: daily-task-radar
 description: >-
-  Scans the user's emails from the last 3 months and updates the Daily Task Radar Space card with all open, pending, and waiting tasks. Activate when the user says "update the task card", "run task scan", "refresh task radar", "update my tasks", "scan my emails for tasks", "what are my pending tasks", or any similar phrase requesting a task scan or email-based action item update. Also activate when the user wants to see their current open tasks, pending items, or outstanding actions from email.
+  Your morning to-do list, built from your inbox. Scans 3 months of email,
+  filters noise, cross-checks your LMS report, and updates a live dashboard
+  card with every open action item sorted by urgency. Say "update the task
+  card", "run task scan", "show pending tasks", "scan emails for action
+  items", or "what do I still need to do".
+compatibility: >-
+  Requires Joule Work Desktop with Microsoft 365 (Outlook) integration
+  enabled. LMS training report (PDF) is optional but improves accuracy.
 allowed-tools: search_emails list_emails get_email read_file list_mail_folders list_spaces get_space create_space add_card_to_space update_card_in_space
 metadata:
   author: Samuel Davila
-  version: 1.2.0
+  version: 1.3.0
   tags: productivity email tasks spaces daily
 ---
 
 # Daily Task Radar
 
 Activate when the user says "update the task card", "run task scan", "refresh task radar", "update my tasks", "scan emails for tasks", or any similar phrase requesting an email-based task scan or task card update.
+
+---
+
+## Prerequisites
+
+- **Microsoft 365 (Outlook) integration** — required. All email scanning tools depend on an active M365 connection in Joule Work Desktop. The skill will not function without it.
+- **LMS training report PDF** — optional. Export from your company's Learning Management System. Must be less than 7 days old. If not provided, training-related tasks are flagged as unverified rather than excluded.
+
+---
+
+## Step 0 — Verify M365 Connectivity
+
+Call `list_emails` with `folder="inbox"` and `top=1`.
+
+- If the call succeeds: proceed to Step 1.
+- If the call fails or returns an authentication or connection error: **stop immediately** and tell the user:
+
+> "This skill requires Microsoft 365 (Outlook) to be connected in Joule Work Desktop. Go to **Settings → Connections** and enable the Microsoft 365 integration, then try again."
+
+Do not attempt any further steps until connectivity is confirmed.
 
 ---
 
@@ -36,12 +63,12 @@ Extract the unique sender display names and email domain roots from the results.
 
 Present the discovered list to the user:
 
-> "I found these automated senders in your inbox. Which should I watch for task-related emails? Reply with the numbers to keep, remove any that don’t belong, and add anything I missed:
+> "I found these automated senders in your inbox. Which should I watch for task-related emails? Reply with the numbers to keep, remove any that don't belong, and add anything I missed:
 > 1. [Sender Name] ([sender@domain.com])
 > 2. [Sender Name] ([sender@domain.com])
 > ..."
 
-Wait for the user’s confirmation. Store the confirmed list as SYSTEM_NAMES.
+Wait for the user's confirmation. Store the confirmed list as SYSTEM_NAMES.
 
 **On all subsequent runs:** if SYSTEM_NAMES is in personal instructions or conversation context, skip this step entirely — do not re-run the discovery search.
 
@@ -52,7 +79,7 @@ Wait for the user’s confirmation. Store the confirmed list as SYSTEM_NAMES.
 Check if a training report PDF is attached to this conversation.
 
 - If a PDF is attached and its date is 7 days old or less: store the attachment path as TRAINING_PDF and proceed to Step 3.
-- If no PDF is attached, or if the PDF is older than 7 days, ask: **"Please attach your latest training completion report PDF (it should be less than a week old). You can download it from your company’s Learning Management System (LMS)."**
+- If no PDF is attached, or if the PDF is older than 7 days, ask: **"Please attach your latest training completion report PDF (it should be less than a week old). You can download it from your company's Learning Management System (LMS)."**
 - If the user does not provide one after asking, continue without it. In Step 7, add the note "Training report not available — training status unverified" in the Comments column of any training-related tasks.
 
 ---
@@ -113,7 +140,7 @@ Review the results from Step 4. For each email meeting ANY of these criteria, ca
 - Emails where the preview already contains the full actionable content
 
 **Resolution cross-check:**
-While deep-reading, compare each email thread against the sent items from Call G. If the user’s most recent sent reply contains resolution language — such as "resolved," "fixed," "done," "completed," "handled," "I’ve addressed this," "taken care of," "closed," "no longer needed," "no action needed," or any similar confirmation of completion — flag the entire thread as **RESOLVED**. Do not include RESOLVED threads in the task table in Step 7.
+While deep-reading, compare each email thread against the sent items from Call G. If the user's most recent sent reply contains resolution language — such as "resolved," "fixed," "done," "completed," "handled," "I've addressed this," "taken care of," "closed," "no longer needed," "no action needed," or any similar confirmation of completion — flag the entire thread as **RESOLVED**. Do not include RESOLVED threads in the task table in Step 7.
 
 ---
 
@@ -140,13 +167,13 @@ Compile all open/pending/waiting items into a structured table.
 - Completed, resolved, or confirmed-done items
 - Threads flagged as RESOLVED in Step 5
 - Automated notifications requiring no action (access approvals, build pass emails, digest newsletters, company news broadcasts)
-- Emails where the user is only CC’d with no action required
+- Emails where the user is only CC'd with no action required
 - Training courses confirmed complete in the LMS report
 - **Automated monitoring alerts, CI/CD pipeline notifications, infrastructure health alerts, system/application error notifications, and generic alerting emails** — unless the email explicitly names the user by their personal name as the individually responsible action owner. Being on a distribution list, a team alias, or an undirected broadcast does not qualify. If there is any ambiguity, exclude the item.
 
 **Status rules:**
 - Use **⚠️ Partially Addressed** only when there is documented partial progress AND a concrete remaining open action is still needed from the user.
-- If the user’s most recent reply or action indicates full resolution — even if the other party has not yet confirmed — the item must be **excluded as completed**. Awaiting external confirmation alone is not sufficient reason to keep an item open.
+- If the user's most recent reply or action indicates full resolution — even if the other party has not yet confirmed — the item must be **excluded as completed**. Awaiting external confirmation alone is not sufficient reason to keep an item open.
 
 **Columns — in this exact order:**
 
@@ -178,7 +205,7 @@ Call `list_spaces`. Look for a Space named exactly **"Daily Task Radar"**.
 
 Call `get_space` with the stored `spaceId` to read current cards.
 
-- If one or more cards exist: store the first card’s `cardId`. Proceed to 8c.
+- If one or more cards exist: store the first card's `cardId`. Proceed to 8c.
 - If no cards exist: proceed to 8d.
 
 ### 8c — Update Existing Card
