@@ -8,11 +8,9 @@ A collection of skills for [Joule Work Desktop](https://www.sap.com) built on th
 
 ### daily-task-radar
 
-> Your morning to-do list, built from your inbox.
+Turn your inbox into a prioritized to-do list — automatically. Daily Task Radar scans three months of email to build a live dashboard card showing every open, pending, and waiting action item, sorted by urgency. On first run it auto-discovers your manager's email and internal platforms (ticketing, HR, compliance tools), cross-checks your LMS training report to dismiss completed courses, and filters out automated noise — only real obligations make the list.
 
-Scans 3 months of email, filters noise, cross-checks your LMS training report, and updates a live Joule dashboard card with every open action item sorted by urgency.
-
-**Trigger phrases:** "update the task card", "run task scan", "refresh task radar", "show pending tasks", "scan emails for action items", "what do I still need to do"
+**Trigger phrases:** "update the task card", "run task scan", "refresh task radar", "scan emails for tasks", "what are my pending tasks", "what do I still need to do", "show my open action items"
 
 **Prerequisites:**
 - Microsoft 365 (Outlook) integration enabled in Joule Work Desktop — required
